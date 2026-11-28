@@ -25,7 +25,10 @@ async function send(file, res) {
   const body = await readFile(file);
   res.writeHead(200, {
     'content-type': types[extname(file)] || 'application/octet-stream',
-    'cache-control': extname(file) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
+    // Update.json is edited per release, so it must never be cached hard.
+    'cache-control': (extname(file) === '.html' || extname(file) === '.json')
+      ? 'no-cache'
+      : 'public, max-age=31536000, immutable',
   });
   res.end(body);
 }

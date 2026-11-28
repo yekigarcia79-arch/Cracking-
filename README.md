@@ -22,12 +22,16 @@ store by store, and the claims are the ones the tool can actually keep.
 The old misspelt slug `/products/sugacious` redirects to the canonical path, so
 existing links keep working without leaving a duplicate history entry.
 
-The product page carries the download. The binary ships in `public/Sagacious.exe`,
-so it is served from the same origin as the page — that is what makes a real
-progress bar possible, because the browser can read its `Content-Length`. A
-direct `fetch()` of the GitHub release URL cannot do this: the asset host sends
-no `Access-Control-Allow-Origin`. The release link survives only as a fallback
-in the button's error state.
+The product page carries the download, and `public/Update.json` is the only file
+a release touches:
+
+```json
+{ "version": "1.0.3", "download_url": "https://…/Sagacious.exe" }
+```
+
+The button reads that manifest, then hands the URL to the browser, which saves
+the file from the release host with its own progress UI. Nothing on the site
+holds a copy of the binary, so a new build never needs a redeploy.
 
 ## What the site is built from
 
@@ -49,12 +53,11 @@ src/
     dom.js              element and event helpers
     icons.js            inline 24px stroke icons
     motion.js           reveal and parallax observers, clipboard helper
-    download.js         streaming fetch with progress, blob save
   pages/                one module per page (render + mount/unmount)
   components/
     chrome.js           header, mobile menu, footer
     logo.js             the Cracking mark and the product icon
-    download.js         download button and its progress states
+    download.js         download button, reads Update.json for the release URL
     app-window.js       the 560x400 interface, reconstructed at 2x
     window-frame.js     physical frame plus ResizeObserver scaling
   data/
@@ -63,7 +66,7 @@ src/
   three/stage.js        WebGL body, CSS3D screen, drag and parallax camera
   styles/               design tokens, chrome, pages, product, app window, stage
 brand/                  logo sources and exported assets
-public/                 served as-is: mark, favicon, product icon, Sagacious.exe
+public/                 served as-is: mark, favicon, product icon, Update.json
 ```
 
 Two rules hold it together:
